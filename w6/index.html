@@ -321,8 +321,8 @@
   <canvas id="compressCanvas" width="800" height="800" class="hidden"></canvas>
 
   <script>
-    // ================= 1. GAS API 設定（完全對應附件 w6GAS.txt） =================
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzMKFSCMaqzXNNmOE02Mf5MuxP0jmdj9OzYQSVC3NJyBGJnwIBKVYmXvtn97pKpL8-C/exec";
+    // ================= 1. GAS API 設定 =================
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzli6cbEmknbpubilE5iB6sOLbyWq1_LrC_heqFfqznQcA7nLpIIyGyvRc23JQnr-Q4/exec";
 
     // 全域狀態變數
     let compressedImages = { A: null, B: null };
@@ -448,7 +448,6 @@
       setLoading(true, "正在把照片存進 Google Drive...");
 
       try {
-        // 參數名稱完全對應附件 w6GAS.txt 的 doPost(req.action === "create")
         const payload = {
           action: "create",
           pollId: pollId,
@@ -486,7 +485,6 @@
     async function fetchPollData(pollId) {
       setLoading(true, "羊駝正在翻找投票資料...");
       try {
-        // 完全對應附件 w6GAS.txt 的 doGet: e.parameter.poll
         const res = await fetch(`${GAS_API_URL}?poll=${encodeURIComponent(pollId)}`);
         const data = await res.json();
         setLoading(false);
@@ -659,7 +657,6 @@
       setLoading(true, `正在把神聖的一票投給 ${choice}...`);
 
       try {
-        // 參數名稱完全對應附件 w6GAS.txt 的 doPost(req.action === "vote")
         const payload = {
           action: "vote",
           pollId: currentPoll.id,
@@ -735,7 +732,6 @@
       setLoading(true, "房主行使特權！正在提前結束並開票...");
 
       try {
-        // 參數名稱完全對應附件 w6GAS.txt 的 doPost(req.action === "reveal")
         const payload = {
           action: "reveal",
           pollId: currentPoll.id
