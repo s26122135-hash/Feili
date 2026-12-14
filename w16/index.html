@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>慢時光 · 番茄鐘與待辦看板</title>
+  <title>慢時光 · 番茄養成與待辦看板</title>
   <!-- 引入 Tailwind CSS 與文青風格字體（Noto Serif TC 思源宋體 + Noto Sans TC） -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,7 +11,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
   
   <script>
-    // 設定 Tailwind CSS 客製化文青配色與字體
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -37,13 +36,34 @@
               dark: '#EAE5DC',      // 深夜模式米白字體
               darkMuted: '#A39C93'  // 深夜模式次要字體
             }
+          },
+          keyframes: {
+            floatIdle: {
+              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+              '50%': { transform: 'translateY(-5px) rotate(2deg)' },
+            },
+            happyJump: {
+              '0%, 100%': { transform: 'translateY(0) scale(1)' },
+              '30%': { transform: 'translateY(-18px) scale(1.12, 0.92)' },
+              '50%': { transform: 'translateY(-22px) scale(0.95, 1.08)' },
+              '75%': { transform: 'translateY(-8px) scale(1.05)' },
+            },
+            worryShake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '25%': { transform: 'translateX(-3px) rotate(-2deg)' },
+              '75%': { transform: 'translateX(3px) rotate(2deg)' },
+            }
+          },
+          animation: {
+            'pet-idle': 'floatIdle 3s ease-in-out infinite',
+            'pet-happy': 'happyJump 0.7s ease-in-out infinite',
+            'pet-worry': 'worryShake 1.2s ease-in-out infinite',
           }
         }
       }
     }
   </script>
   <style>
-    /* 細膩的紙張微紋理與平滑過渡效果 */
     body {
       transition: background-color 0.4s ease, color 0.4s ease;
     }
@@ -53,7 +73,6 @@
     .dark .paper-shadow {
       box-shadow: 0 8px 30px -6px rgba(0, 0, 0, 0.35);
     }
-    /* 自訂捲軸樣式 */
     ::-webkit-scrollbar {
       width: 6px;
     }
@@ -71,34 +90,71 @@
 </head>
 <body class="bg-paper-light text-ink-light dark:bg-paper-dark dark:text-ink-dark font-sans min-h-screen flex flex-col items-center py-8 px-4 selection:bg-terracotta/20">
 
+  <!-- ==========================================
+       首次進入網站：番茄小精靈誕生取名彈窗
+       ========================================== -->
+  <div id="naming-modal" class="fixed inset-0 z-50 bg-ink-light/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-paper-card dark:bg-paper-darkCard border border-paper-border dark:border-paper-darkBorder rounded-3xl p-6 sm:p-8 max-w-md w-full paper-shadow text-center space-y-5 animate-fade-in">
+      <!-- 小番茄誕生插畫 -->
+      <div class="w-24 h-24 mx-auto bg-paper-light dark:bg-paper-dark rounded-full flex items-center justify-center border border-paper-border dark:border-paper-darkBorder animate-pet-idle">
+        <svg viewBox="0 0 100 100" class="w-16 h-16">
+          <circle cx="50" cy="56" r="34" fill="#C86D51"/>
+          <path d="M50 24 C42 14, 30 18, 34 26 C40 24, 46 25, 50 24 Z" fill="#7A8B74"/>
+          <path d="M50 24 C58 14, 70 18, 66 26 C60 24, 54 25, 50 24 Z" fill="#7A8B74"/>
+          <path d="M50 24 L50 13" stroke="#7A8B74" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="39" cy="54" r="3.5" fill="#3A3532"/>
+          <circle cx="61" cy="54" r="3.5" fill="#3A3532"/>
+          <circle cx="33" cy="60" r="4" fill="#E89982" opacity="0.7"/>
+          <circle cx="67" cy="60" r="4" fill="#E89982" opacity="0.7"/>
+          <path d="M44 62 Q50 68 56 62" stroke="#3A3532" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div>
+        <span class="text-xs tracking-widest text-terracotta font-medium">NEW COMPANION</span>
+        <h2 class="font-serif text-xl font-bold mt-1">一顆小番茄精靈誕生了！</h2>
+        <p class="text-xs text-ink-muted dark:text-ink-darkMuted mt-2 leading-relaxed">
+          每完成一顆 25 分鐘番茄鐘，它就會吸收養分並開心地跳舞；<br>
+          但若待辦事項超過期限未完成，它可是會枯萎凋謝的喔！
+        </p>
+      </div>
+
+      <form onsubmit="confirmPetName(event)" class="space-y-3">
+        <input type="text" id="initial-pet-name" maxlength="12" placeholder="替你的番茄夥伴取個名字（例如：小紅豆）" required
+          class="w-full px-4 py-2.5 rounded-xl bg-paper-light dark:bg-paper-dark border border-paper-border dark:border-paper-darkBorder text-center text-sm focus:outline-none focus:border-terracotta">
+        <button type="submit"
+          class="w-full py-2.5 rounded-xl bg-terracotta text-white text-sm font-medium tracking-wider hover:opacity-90 active:scale-95 transition-all shadow-sm">
+          開始一起專注生活 🌱
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- 頂部導覽列：品牌標題 ＋ 白噪音開關 ＋ 深色模式切換 -->
-  <header class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-4 mb-8">
+  <header class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-4 mb-6">
     <div>
       <h1 class="font-serif text-2xl font-bold tracking-wider flex items-center gap-2">
         <span>📖 慢時光手札</span>
       </h1>
       <p class="text-xs text-ink-muted dark:text-ink-darkMuted mt-1 tracking-wide">
-        一顆番茄的時間，專注於眼前最重要的一件事
+        用專注灌溉你的番茄小精靈，完成今日每一件小事
       </p>
     </div>
 
     <!-- 右側工具列：白噪音與深色模式 -->
     <div class="flex items-center gap-2">
-      <!-- 雨聲白噪音按鈕 -->
       <button id="btn-rain" onclick="toggleNoise('rain')" title="開啟/關閉窗外細雨白噪音"
         class="noise-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-paper-border dark:border-paper-darkBorder bg-paper-card dark:bg-paper-darkCard hover:border-terracotta transition-all">
         <span>🌧️</span>
         <span>細雨</span>
       </button>
 
-      <!-- 咖啡廳白噪音按鈕 -->
       <button id="btn-cafe" onclick="toggleNoise('cafe')" title="開啟/關閉午後咖啡館環境音"
         class="noise-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-paper-border dark:border-paper-darkBorder bg-paper-card dark:bg-paper-darkCard hover:border-terracotta transition-all">
         <span>☕</span>
         <span>咖啡館</span>
       </button>
 
-      <!-- 深色模式切換按鈕 -->
       <button id="theme-toggle" onclick="toggleDarkMode()" title="切換日間紙張 / 深夜書房模式"
         class="p-2 rounded-full border border-paper-border dark:border-paper-darkBorder bg-paper-card dark:bg-paper-darkCard hover:border-terracotta transition-all">
         <span id="theme-icon">🌙</span>
@@ -107,9 +163,81 @@
   </header>
 
   <!-- 主內容區塊 -->
-  <main class="w-full max-w-2xl space-y-6">
+  <main class="w-full max-w-2xl space-y-5">
 
-    <!-- 1. 番茄鐘計時器卡片 -->
+    <!-- ==========================================
+         0. 未完成事項動態提醒橫幅
+         ========================================== -->
+    <div id="unfinished-reminder-banner" class="hidden rounded-2xl px-4 py-3 border border-terracotta/40 bg-terracotta/10 dark:bg-terracotta/15 flex items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2.5">
+        <span class="text-base">⏰</span>
+        <p id="reminder-text" class="text-ink-light dark:text-ink-dark leading-relaxed font-medium">
+          提醒：你還有未完成的任務！
+        </p>
+      </div>
+      <span id="deadline-countdown" class="px-2.5 py-1 rounded-full bg-paper-card dark:bg-paper-darkCard text-terracotta font-mono font-bold whitespace-nowrap border border-terracotta/20">
+        24:00:00
+      </span>
+    </div>
+
+    <!-- ==========================================
+         1. 番茄小精靈養成互動卡片
+         ========================================== -->
+    <section class="bg-paper-card dark:bg-paper-darkCard border border-paper-border dark:border-paper-darkBorder rounded-3xl p-5 sm:p-6 paper-shadow transition-colors relative overflow-hidden">
+      <div class="flex flex-col sm:flex-row items-center gap-5">
+        
+        <!-- 左側：動態 SVG 番茄人物角色 -->
+        <div class="relative flex-shrink-0">
+          <div id="pet-stage" class="w-28 h-28 rounded-2xl bg-paper-light dark:bg-paper-dark border border-paper-border dark:border-paper-darkBorder flex items-center justify-center relative">
+            <!-- 開心愛心特效（完成任務或番茄鐘時顯示） -->
+            <div id="pet-hearts" class="hidden absolute -top-2 right-1 text-sm animate-bounce">
+              💕✨
+            </div>
+            <!-- SVG 角色容器 -->
+            <div id="pet-avatar" class="w-20 h-20 animate-pet-idle">
+              <!-- 由 JS 動態渲染健康 / 開心 / 擔心 / 枯萎狀態 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：角色名字、成長階段、生命狀態與互動 -->
+        <div class="flex-1 text-center sm:text-left space-y-2 w-full">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <h2 id="pet-name-display" class="font-serif text-lg font-bold tracking-wide">小番茄</h2>
+            <button onclick="renamePet()" class="text-xs text-ink-muted dark:text-ink-darkMuted hover:text-terracotta transition-colors" title="修改夥伴名字">
+              ✎ 改名
+            </button>
+            <span id="pet-stage-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-sage/15 text-sage font-medium">
+              Lv.1 嫩芽番茄
+            </span>
+          </div>
+
+          <!-- 角色對話氣泡 -->
+          <p id="pet-speech" class="text-xs sm:text-sm text-ink-muted dark:text-ink-darkMuted bg-paper-light dark:bg-paper-dark px-3.5 py-2 rounded-xl border border-paper-border/60 dark:border-paper-darkBorder">
+            「今天也要一起專注完成任務喔！我會陪著你的～」
+          </p>
+
+          <!-- 底部數據與狀態列 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+            <div class="flex items-center gap-3 text-ink-muted dark:text-ink-darkMuted">
+              <span>已吸收養分：<strong id="pet-total-pomodoros" class="text-terracotta font-bold">0</strong> 顆 🍅</span>
+              <span id="pet-health-status" class="text-sage font-medium">● 活力充沛</span>
+            </div>
+
+            <!-- 測試/復活按鈕區（方便交作業展示或角色枯萎後重生） -->
+            <div id="pet-action-area">
+              <button onclick="simulateOverdueDeath()" class="text-[11px] text-ink-muted/70 hover:text-terracotta underline decoration-dotted transition-colors" title="模擬任務逾期未完成導致角色枯萎（作業展示用）">
+                模擬逾期測試
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         2. 番茄鐘計時器卡片
+         ========================================== -->
     <section class="bg-paper-card dark:bg-paper-darkCard border border-paper-border dark:border-paper-darkBorder rounded-3xl p-6 sm:p-8 paper-shadow transition-colors">
       
       <!-- 模式切換標籤（專注 25 分 / 休息 5 分） -->
@@ -141,7 +269,7 @@
         </div>
       </div>
 
-      <!-- 控制按鈕列（開始/暫停、重設、跳過） -->
+      <!-- 控制按鈕列（開始/暫停、重設） -->
       <div class="flex items-center justify-center gap-4">
         <button id="btn-start-pause" onclick="toggleTimer()"
           class="px-8 py-3 rounded-full bg-terracotta hover:opacity-90 active:scale-95 text-white font-medium tracking-wider shadow-sm transition-all flex items-center gap-2">
@@ -163,7 +291,9 @@
       </div>
     </section>
 
-    <!-- 2. 待辦事項看板（CRUD ＋ 番茄鐘統計） -->
+    <!-- ==========================================
+         3. 待辦事項看板（CRUD ＋ 番茄鐘統計）
+         ========================================== -->
     <section class="bg-paper-card dark:bg-paper-darkCard border border-paper-border dark:border-paper-darkBorder rounded-3xl p-6 sm:p-8 paper-shadow transition-colors">
       
       <div class="flex items-center justify-between mb-5">
@@ -214,8 +344,8 @@
 
   <!-- 頁尾說明 -->
   <footer class="mt-10 text-center text-xs text-ink-muted dark:text-ink-darkMuted space-y-1">
-    <p>點擊任務卡片可設為「目前專注目標」，每完成 25 分鐘自動累計一顆 🍅</p>
-    <p>所有任務與主題設定皆自動儲存於瀏覽器本機空間</p>
+    <p>完成任務或 25 分鐘番茄鐘會讓你的番茄夥伴開心成長；記得在倒數結束前清空待辦事項喔！</p>
+    <p>所有任務、角色狀態與主題設定皆自動儲存於瀏覽器本機空間</p>
   </footer>
 
   <script>
@@ -223,19 +353,35 @@
     // 1. 狀態管理與 localStorage 資料持久化
     // ==========================================
     const STORAGE_KEYS = {
-      TASKS: 'slowtime_pomodoro_tasks_v1',
-      ACTIVE_ID: 'slowtime_active_task_v1',
-      THEME: 'slowtime_theme_v1'
+      TASKS: 'slowtime_pomodoro_tasks_v2',
+      ACTIVE_ID: 'slowtime_active_task_v2',
+      THEME: 'slowtime_theme_v2',
+      PET: 'slowtime_tomato_pet_v2'
     };
 
+    const DAY_MS = 24 * 60 * 60 * 1000; // 未完成任務的期限：24 小時
+
     let tasks = JSON.parse(localStorage.getItem(STORAGE_KEYS.TASKS)) || [
-      { id: 'demo-1', title: '閱讀《原子習慣》第三章並整理筆記', completed: false, completedPomodoros: 1, estPomodoros: 2 },
-      { id: 'demo-2', title: '完成網頁設計專案切版與互動測試', completed: false, completedPomodoros: 0, estPomodoros: 3 }
+      { id: 'demo-1', title: '閱讀《原子習慣》第三章並整理筆記', completed: false, completedPomodoros: 1, estPomodoros: 2, createdAt: Date.now() },
+      { id: 'demo-2', title: '完成網頁設計專案切版與互動測試', completed: false, completedPomodoros: 0, estPomodoros: 3, createdAt: Date.now() }
     ];
     let activeTaskId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID) || 'demo-1';
 
+    // 番茄小精靈狀態資料
+    let petData = JSON.parse(localStorage.getItem(STORAGE_KEYS.PET)) || {
+      name: '',
+      isNamed: false,
+      totalPomodoros: 1,
+      isDead: false,
+      deadlineTimestamp: Date.now() + DAY_MS
+    };
+
+    let isHappyCelebrating = false;
+    let happyTimeout = null;
+
     function saveToStorage() {
       localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(tasks));
+      localStorage.setItem(STORAGE_KEYS.PET, JSON.stringify(petData));
       if (activeTaskId) {
         localStorage.setItem(STORAGE_KEYS.ACTIVE_ID, activeTaskId);
       } else {
@@ -244,7 +390,280 @@
     }
 
     // ==========================================
-    // 2. 深色模式（Dark Mode）切換與記憶
+    // 2. 番茄人物養成系統（取名、情緒動畫、生死判定、提醒）
+    // ==========================================
+    function initPetSystem() {
+      // 如果尚未取名，顯示迎新取名彈窗
+      if (!petData.isNamed) {
+        document.getElementById('naming-modal').classList.remove('hidden');
+      }
+      checkUnfinishedAndPetHealth();
+      renderPet();
+      // 每秒更新一次倒數提醒與生命狀態
+      setInterval(() => {
+        checkUnfinishedAndPetHealth();
+      }, 1000);
+    }
+
+    function confirmPetName(event) {
+      event.preventDefault();
+      const input = document.getElementById('initial-pet-name');
+      const name = input.value.trim() || '小番茄';
+      petData.name = name;
+      petData.isNamed = true;
+      petData.deadlineTimestamp = Date.now() + DAY_MS;
+      saveToStorage();
+
+      document.getElementById('naming-modal').classList.add('hidden');
+      triggerHappyEmotion(`你好呀！我是「${name}」，以後請多多指教！💕`);
+    }
+
+    function renamePet() {
+      const newName = prompt('幫番茄夥伴取一個新名字：', petData.name);
+      if (newName !== null && newName.trim() !== '') {
+        petData.name = newName.trim();
+        saveToStorage();
+        renderPet();
+      }
+    }
+
+    // 觸發開心動作（完成任務或完成番茄鐘時呼叫）
+    function triggerHappyEmotion(customMessage) {
+      if (petData.isDead) return;
+      isHappyCelebrating = true;
+      renderPet(customMessage);
+
+      clearTimeout(happyTimeout);
+      happyTimeout = setTimeout(() => {
+        isHappyCelebrating = false;
+        renderPet();
+      }, 4500);
+    }
+
+    // 模擬超時死亡（方便演示與測試）
+    function simulateOverdueDeath() {
+      if (tasks.filter(t => !t.completed).length === 0) {
+        alert('目前沒有未完成的任務喔！請先新增一項待辦任務，再測試逾期狀態。');
+        return;
+      }
+      petData.deadlineTimestamp = Date.now() - 1000;
+      petData.isDead = true;
+      saveToStorage();
+      checkUnfinishedAndPetHealth();
+      renderPet();
+    }
+
+    // 角色枯萎後重新播種復活
+    function revivePet() {
+      const newName = prompt('播下新的番茄種子！請為新夥伴取名：', petData.name || '小番茄二世');
+      if (newName === null) return;
+      petData.name = newName.trim() || '小番茄';
+      petData.isDead = false;
+      petData.totalPomodoros = 0;
+      petData.deadlineTimestamp = Date.now() + DAY_MS;
+      saveToStorage();
+      checkUnfinishedAndPetHealth();
+      triggerHappyEmotion(`我重新發芽啦！這次一定會一起完成任務的 🌱`);
+    }
+
+    // 檢查未完成任務與倒數提醒
+    function checkUnfinishedAndPetHealth() {
+      const unfinishedTasks = tasks.filter(t => !t.completed);
+      const bannerEl = document.getElementById('unfinished-reminder-banner');
+      const reminderTextEl = document.getElementById('reminder-text');
+      const countdownEl = document.getElementById('deadline-countdown');
+
+      // 若全部任務都已完成
+      if (unfinishedTasks.length === 0) {
+        bannerEl.classList.add('hidden');
+        // 重設安全期限
+        if (!petData.isDead) {
+          petData.deadlineTimestamp = Date.now() + DAY_MS;
+        }
+        return;
+      }
+
+      // 還有未完成任務：顯示提醒橫幅
+      bannerEl.classList.remove('hidden');
+      const remainingPomos = unfinishedTasks.reduce((sum, t) => sum + Math.max(0, t.estPomodoros - t.completedPomodoros), 0);
+      reminderTextEl.textContent = `提醒：你還有 ${unfinishedTasks.length} 項未完成任務（約需 ${remainingPomos} 顆 🍅），請在時限內完成以免「${petData.name || '小番茄'}」枯萎！`;
+
+      const timeLeft = petData.deadlineTimestamp - Date.now();
+      if (timeLeft <= 0) {
+        countdownEl.textContent = '已逾期！';
+        if (!petData.isDead) {
+          petData.isDead = true;
+          saveToStorage();
+          renderPet();
+        }
+      } else {
+        const hrs = Math.floor(timeLeft / (1000 * 60 * 60));
+        const mins = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+        const secs = Math.floor((timeLeft % (1000 * 60)) / 1000);
+        countdownEl.textContent = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+    }
+
+    // 渲染番茄人物外觀、動作與對話
+    function renderPet(overrideSpeech = null) {
+      const nameEl = document.getElementById('pet-name-display');
+      const badgeEl = document.getElementById('pet-stage-badge');
+      const speechEl = document.getElementById('pet-speech');
+      const totalEl = document.getElementById('pet-total-pomodoros');
+      const healthEl = document.getElementById('pet-health-status');
+      const avatarEl = document.getElementById('pet-avatar');
+      const heartsEl = document.getElementById('pet-hearts');
+      const actionAreaEl = document.getElementById('pet-action-area');
+
+      const petName = petData.name || '小番茄';
+      nameEl.textContent = petName;
+      totalEl.textContent = petData.totalPomodoros;
+
+      // 計算成長等級
+      let stageText = 'Lv.1 嫩芽番茄';
+      if (petData.totalPomodoros >= 10) stageText = 'Lv.4 黃金番茄王';
+      else if (petData.totalPomodoros >= 5) stageText = 'Lv.3 元氣大番茄';
+      else if (petData.totalPomodoros >= 2) stageText = 'Lv.2 陽光小番茄';
+      badgeEl.textContent = petData.isDead ? '已枯萎' : stageText;
+
+      const unfinishedCount = tasks.filter(t => !t.completed).length;
+
+      // 狀態 1：已枯萎死亡
+      if (petData.isDead) {
+        heartsEl.classList.add('hidden');
+        avatarEl.className = 'w-20 h-20 opacity-85';
+        avatarEl.innerHTML = getPetSVG('dead');
+        healthEl.className = 'text-ink-muted font-medium';
+        healthEl.textContent = '💀 任務未完成已枯萎';
+        speechEl.textContent = overrideSpeech || `「嗚...因為任務太久沒完成，${petName} 失去養分枯萎了...」`;
+        actionAreaEl.innerHTML = `
+          <button onclick="revivePet()" class="px-3 py-1 rounded-full bg-sage text-white text-xs font-medium hover:opacity-90 transition-all shadow-sm">
+            🌱 播下新種子（復活）
+          </button>
+        `;
+        return;
+      }
+
+      // 恢復正常的測試按鈕
+      actionAreaEl.innerHTML = `
+        <button onclick="simulateOverdueDeath()" class="text-[11px] text-ink-muted/70 hover:text-terracotta underline decoration-dotted transition-colors" title="模擬任務逾期未完成導致角色枯萎（作業展示用）">
+          模擬逾期測試
+        </button>
+      `;
+
+      // 狀態 2：開心慶祝中（剛完成任務或剛完成一顆番茄鐘）
+      if (isHappyCelebrating) {
+        heartsEl.classList.remove('hidden');
+        avatarEl.className = 'w-20 h-20 animate-pet-happy';
+        avatarEl.innerHTML = getPetSVG('happy');
+        healthEl.className = 'text-terracotta font-bold';
+        healthEl.textContent = '💖 超級開心！';
+        speechEl.textContent = overrideSpeech || `「太棒了！又完成了一項目標，${petName} 覺得充滿力量！🎉」`;
+        return;
+      }
+
+      heartsEl.classList.add('hidden');
+
+      // 狀態 3：還有未完成事項（略顯緊張提醒）
+      if (unfinishedCount > 0) {
+        avatarEl.className = 'w-20 h-20 animate-pet-worry';
+        avatarEl.innerHTML = getPetSVG('worry');
+        healthEl.className = 'text-terracotta font-medium';
+        healthEl.textContent = `● 還有 ${unfinishedCount} 項待辦`;
+        speechEl.textContent = overrideSpeech || `「還有 ${unfinishedCount} 件事還沒完成喔！快點擊下方任務開始番茄鐘吧 💦」`;
+      } else {
+        // 狀態 4：全部完成，悠閒開心狀態
+        avatarEl.className = 'w-20 h-20 animate-pet-idle';
+        avatarEl.innerHTML = getPetSVG('normal');
+        healthEl.className = 'text-sage font-medium';
+        healthEl.textContent = '● 活力充沛';
+        speechEl.textContent = overrideSpeech || `「今天的任務都清光光了！${petName} 感到非常幸福 ☀️」`;
+      }
+    }
+
+    // 不同情緒的 SVG 番茄人物插畫
+    function getPetSVG(mood) {
+      if (mood === 'dead') {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <!-- 枯萎灰褐色身體 -->
+            <path d="M22 65 Q20 35 50 38 Q80 35 78 65 Q75 86 50 86 Q25 86 22 65 Z" fill="#8C837A"/>
+            <!-- 枯黃葉子 -->
+            <path d="M50 38 C40 32, 32 38, 36 44" stroke="#6E655D" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M50 38 C60 32, 68 38, 64 44" stroke="#6E655D" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <!-- XX 眼睛 -->
+            <path d="M35 54 L43 62 M43 54 L35 62" stroke="#3A3532" stroke-width="3" stroke-linecap="round"/>
+            <path d="M57 54 L65 62 M65 54 L57 62" stroke="#3A3532" stroke-width="3" stroke-linecap="round"/>
+            <!-- 波浪難過嘴 -->
+            <path d="M42 73 Q46 69 50 73 Q54 77 58 73" stroke="#3A3532" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <!-- 小靈魂光環 -->
+            <ellipse cx="50" cy="20" rx="14" ry="4" stroke="#A39C93" stroke-width="2" fill="none"/>
+          </svg>
+        `;
+      }
+
+      if (mood === 'happy') {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <circle cx="50" cy="56" r="34" fill="#C86D51"/>
+            <!-- 舒展綠葉 -->
+            <path d="M50 24 C40 12, 26 16, 32 26 C39 24, 46 25, 50 24 Z" fill="#7A8B74"/>
+            <path d="M50 24 C60 12, 74 16, 68 26 C61 24, 54 25, 50 24 Z" fill="#7A8B74"/>
+            <path d="M50 24 L50 11" stroke="#7A8B74" stroke-width="4" stroke-linecap="round"/>
+            <!-- 彎彎笑眼 ^ ^ -->
+            <path d="M33 54 Q39 46 45 54" stroke="#3A3532" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <path d="M55 54 Q61 46 67 54" stroke="#3A3532" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <!-- 紅通通腮紅 -->
+            <circle cx="31" cy="60" r="5" fill="#F2A68D" opacity="0.85"/>
+            <circle cx="69" cy="60" r="5" fill="#F2A68D" opacity="0.85"/>
+            <!-- 開心大笑嘴巴 -->
+            <path d="M41 61 Q50 74 59 61 Z" fill="#3A3532"/>
+            <!-- 舉高歡呼小手 -->
+            <path d="M18 52 Q10 42 15 35" stroke="#C86D51" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M82 52 Q90 42 85 35" stroke="#C86D51" stroke-width="5" fill="none" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      if (mood === 'worry') {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <circle cx="50" cy="56" r="34" fill="#C86D51"/>
+            <path d="M50 24 C42 15, 30 19, 34 26 C40 24, 46 25, 50 24 Z" fill="#7A8B74"/>
+            <path d="M50 24 C58 15, 70 19, 66 26 C60 24, 54 25, 50 24 Z" fill="#7A8B74"/>
+            <path d="M50 24 L50 14" stroke="#7A8B74" stroke-width="4" stroke-linecap="round"/>
+            <!-- 緊張圓眼 -->
+            <circle cx="39" cy="54" r="3.5" fill="#3A3532"/>
+            <circle cx="61" cy="54" r="3.5" fill="#3A3532"/>
+            <!-- 八字擔憂眉 -->
+            <path d="M33 47 L43 49" stroke="#3A3532" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M67 47 L57 49" stroke="#3A3532" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- 緊張小嘴 -->
+            <ellipse cx="50" cy="65" rx="4" ry="3" fill="#3A3532"/>
+            <!-- 額頭冷汗 -->
+            <path d="M74 38 Q78 44 74 47 Q70 44 74 38 Z" fill="#89C4E1"/>
+          </svg>
+        `;
+      }
+
+      // normal 預設健康微笑
+      return `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+          <circle cx="50" cy="56" r="34" fill="#C86D51"/>
+          <path d="M50 24 C42 14, 30 18, 34 26 C40 24, 46 25, 50 24 Z" fill="#7A8B74"/>
+          <path d="M50 24 C58 14, 70 18, 66 26 C60 24, 54 25, 50 24 Z" fill="#7A8B74"/>
+          <path d="M50 24 L50 13" stroke="#7A8B74" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="39" cy="54" r="3.5" fill="#3A3532"/>
+          <circle cx="61" cy="54" r="3.5" fill="#3A3532"/>
+          <circle cx="33" cy="60" r="4" fill="#E89982" opacity="0.7"/>
+          <circle cx="67" cy="60" r="4" fill="#E89982" opacity="0.7"/>
+          <path d="M44 62 Q50 68 56 62" stroke="#3A3532" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    // ==========================================
+    // 3. 深色模式（Dark Mode）切換與記憶
     // ==========================================
     function initTheme() {
       const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
@@ -270,7 +689,7 @@
     }
 
     // ==========================================
-    // 3. 精準番茄鐘計時器（防背景分頁飄移）
+    // 4. 精準番茄鐘計時器（防背景分頁飄移）
     // ==========================================
     const MODES = {
       work: { minutes: 25, label: '專注時光', colorClass: 'bg-terracotta' },
@@ -292,7 +711,7 @@
     function updateTimerDisplay() {
       const formatted = formatTime(remainingSeconds);
       document.getElementById('timer-display').textContent = formatted;
-      document.title = isRunning ? `(${formatted}) ${MODES[currentMode].label} · 慢時光` : '慢時光 · 番茄鐘與待辦看板';
+      document.title = isRunning ? `(${formatted}) ${MODES[currentMode].label} · 慢時光` : '慢時光 · 番茄養成與待辦看板';
     }
 
     function switchMode(mode) {
@@ -321,7 +740,6 @@
     }
 
     function toggleTimer() {
-      // 順便在點擊計時器時預先喚醒音訊引擎，確保倒數結束鈴聲一定會響
       ensureAudioContext();
       if (isRunning) {
         pauseTimer();
@@ -336,7 +754,6 @@
       document.getElementById('start-icon').textContent = '⏸';
       document.getElementById('start-text').textContent = '暫停計時';
 
-      // 使用系統時間戳記計算精準剩餘秒數，避免瀏覽器省電休眠導致計時變慢
       endTimeTimestamp = Date.now() + remainingSeconds * 1000;
 
       timerInterval = setInterval(() => {
@@ -372,17 +789,28 @@
       playGentleBell();
 
       if (currentMode === 'work') {
-        // 若有選定執行中的任務，為該任務增加 1 顆完成的番茄鐘
+        // 餵食番茄人物並累計養分
+        if (!petData.isDead) {
+          petData.totalPomodoros += 1;
+          // 每完成一顆番茄鐘，延長任務生命期限 6 小時作為獎勵
+          petData.deadlineTimestamp = Math.max(petData.deadlineTimestamp, Date.now()) + 6 * 60 * 60 * 1000;
+        }
+
         if (activeTaskId) {
           const targetTask = tasks.find(t => t.id === activeTaskId);
           if (targetTask) {
             targetTask.completedPomodoros += 1;
-            saveToStorage();
-            renderTasks();
           }
         }
-        alert('🎉 恭喜完成一顆番茄鐘！休息 5 分鐘喝口水吧。');
-        switchMode('break');
+
+        saveToStorage();
+        renderTasks();
+        triggerHappyEmotion(`哇！獲得一顆新鮮番茄！「${petData.name || '小番茄'}」開心地跳了起來 🍅✨`);
+
+        setTimeout(() => {
+          alert(`🎉 恭喜完成一顆番茄鐘！已餵食給「${petData.name || '小番茄'}」，休息 5 分鐘吧。`);
+          switchMode('break');
+        }, 300);
       } else {
         alert('🌿 休息時間結束，準備好開始下一段專注了嗎？');
         switchMode('work');
@@ -390,15 +818,14 @@
     }
 
     // ==========================================
-    // 4. Web Audio API 內建白噪音與完成鈴聲（針對 GitHub Pages HTTPS 與瀏覽器安全策略強化）
+    // 5. Web Audio API 內建白噪音與完成鈴聲
     // ==========================================
     let audioCtx = null;
-    let currentNoiseType = null; // 'rain' | 'cafe' | null
+    let currentNoiseType = null;
     let noiseSourceNode = null;
     let noiseGainNode = null;
     let noiseVolume = 0.4;
 
-    // 關鍵修正：在使用者互動當下建立並強制喚醒 AudioContext
     async function ensureAudioContext() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -414,7 +841,6 @@
       return audioCtx;
     }
 
-    // 清脆溫暖的完成提示鈴聲（C5 -> G5 和弦）
     async function playGentleBell() {
       const ctx = await ensureAudioContext();
       const now = ctx.currentTime;
@@ -436,7 +862,6 @@
       });
     }
 
-    // 停止目前白噪音
     function stopNoise() {
       if (noiseSourceNode) {
         try {
@@ -455,22 +880,17 @@
       updateNoiseUI();
     }
 
-    // 切換白噪音（細雨 / 咖啡館）
     async function toggleNoise(type) {
-      // 第一步：務必在點擊事件的第一時間喚醒瀏覽器音訊引擎
       const ctx = await ensureAudioContext();
 
-      // 如果點擊的是已經在播放的按鈕，則關閉音效
       if (currentNoiseType === type) {
         stopNoise();
         return;
       }
 
-      // 先停止上一個正在播放的音效
       stopNoise();
       currentNoiseType = type;
 
-      // 建立 4 秒循環的粉紅噪音緩衝區（比純白噪音更溫潤不刺耳）
       const bufferSize = ctx.sampleRate * 4;
       const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const output = noiseBuffer.getChannelData(0);
@@ -492,14 +912,11 @@
       source.buffer = noiseBuffer;
       source.loop = true;
 
-      // 濾波器塑造不同情境聲景
       const filter = ctx.createBiquadFilter();
       if (type === 'rain') {
-        // 細雨聲：低通濾波模擬雨滴落在屋簷的沙沙聲
         filter.type = 'lowpass';
         filter.frequency.setValueAtTime(950, ctx.currentTime);
       } else {
-        // 咖啡館：帶通濾波模擬室內低頻交談與溫暖環境底噪
         filter.type = 'bandpass';
         filter.frequency.setValueAtTime(420, ctx.currentTime);
         filter.Q.setValueAtTime(0.7, ctx.currentTime);
@@ -548,7 +965,7 @@
     }
 
     // ==========================================
-    // 5. 待辦事項看板 CRUD（新增、讀取、更新、刪除）
+    // 6. 待辦事項看板 CRUD（新增、讀取、更新、刪除）
     // ==========================================
     function addTask(event) {
       event.preventDefault();
@@ -560,12 +977,15 @@
 
       if (!title) return;
 
+      const hadNoUnfinished = tasks.filter(t => !t.completed).length === 0;
+
       const newTask = {
         id: 'task-' + Date.now(),
         title,
         completed: false,
         completedPomodoros: 0,
-        estPomodoros
+        estPomodoros,
+        createdAt: Date.now()
       };
 
       tasks.unshift(newTask);
@@ -573,10 +993,17 @@
         activeTaskId = newTask.id;
       }
 
+      // 若原本沒有未完成任務，新增任務時開始計算 24 小時完成期限
+      if (hadNoUnfinished && !petData.isDead) {
+        petData.deadlineTimestamp = Date.now() + DAY_MS;
+      }
+
       inputEl.value = '';
       estEl.value = '1';
       saveToStorage();
       renderTasks();
+      checkUnfinishedAndPetHealth();
+      renderPet();
     }
 
     function toggleTaskComplete(id, event) {
@@ -584,8 +1011,22 @@
       const task = tasks.find(t => t.id === id);
       if (task) {
         task.completed = !task.completed;
+        
+        // 勾選「完成事項」時，讓番茄小精靈做出開心的動作並獎勵養分！
+        if (task.completed && !petData.isDead) {
+          petData.totalPomodoros += 1;
+          petData.deadlineTimestamp = Date.now() + DAY_MS; // 完成一件事就重設健康倒數
+          saveToStorage();
+          renderTasks();
+          checkUnfinishedAndPetHealth();
+          triggerHappyEmotion(`耶！你完成了「${task.title}」，${petData.name || '小番茄'} 開心地轉圈圈！🎉`);
+          return;
+        }
+
         saveToStorage();
         renderTasks();
+        checkUnfinishedAndPetHealth();
+        renderPet();
       }
     }
 
@@ -616,6 +1057,8 @@
       }
       saveToStorage();
       renderTasks();
+      checkUnfinishedAndPetHealth();
+      renderPet();
     }
 
     function clearCompletedTasks() {
@@ -625,6 +1068,8 @@
       }
       saveToStorage();
       renderTasks();
+      checkUnfinishedAndPetHealth();
+      renderPet();
     }
 
     function renderTasks() {
@@ -633,7 +1078,6 @@
       const counterEl = document.getElementById('task-counter');
       const activeDisplayEl = document.getElementById('active-task-display');
 
-      // 更新頂部「目前正在進行」的任務文字
       const activeTask = tasks.find(t => t.id === activeTaskId);
       if (activeTask) {
         activeDisplayEl.textContent = activeTask.title;
@@ -641,7 +1085,6 @@
         activeDisplayEl.textContent = '尚未選擇任務，請從下方清單點選';
       }
 
-      // 更新完成統計計數器
       const completedCount = tasks.filter(t => t.completed).length;
       counterEl.textContent = `${completedCount} / ${tasks.length} 完成`;
 
@@ -679,6 +1122,7 @@
                   ${escapeHTML(task.title)}
                 </p>
                 ${isActive && !task.completed ? '<span class="text-[11px] text-terracotta font-medium">● 專注進行中</span>' : ''}
+                ${!task.completed && !isActive ? '<span class="text-[11px] text-ink-muted/80 dark:text-ink-darkMuted/80">⏳ 尚未完成</span>' : ''}
               </div>
             </div>
 
@@ -703,7 +1147,6 @@
       }).join('');
     }
 
-    // 防止 XSS 攻擊的簡易字元轉義函式
     function escapeHTML(str) {
       return str.replace(/[&<>'"]/g, tag => ({
         '&': '&amp;',
@@ -715,11 +1158,12 @@
     }
 
     // ==========================================
-    // 6. 網頁載入初始化
+    // 7. 網頁載入初始化
     // ==========================================
     initTheme();
     updateTimerDisplay();
     renderTasks();
+    initPetSystem();
   </script>
 </body>
 </html>
