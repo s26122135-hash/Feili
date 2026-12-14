@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>慢時光 · 番茄養成與待辦看板</title>
+  <title>慢時光 · 番茄進化養成與待辦看板</title>
   <!-- 引入 Tailwind CSS 與文青風格字體（Noto Serif TC 思源宋體 + Noto Sans TC） -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,27 +94,16 @@
        首次進入網站：番茄小精靈誕生取名彈窗
        ========================================== -->
   <div id="naming-modal" class="fixed inset-0 z-50 bg-ink-light/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-    <div class="bg-paper-card dark:bg-paper-darkCard border border-paper-border dark:border-paper-darkBorder rounded-3xl p-6 sm:p-8 max-w-md w-full paper-shadow text-center space-y-5 animate-fade-in">
-      <!-- 小番茄誕生插畫 -->
+    <div class="bg-paper-card dark:bg-paper-darkCard border border-paper-border dark:border-paper-darkBorder rounded-3xl p-6 sm:p-8 max-w-md w-full paper-shadow text-center space-y-5">
       <div class="w-24 h-24 mx-auto bg-paper-light dark:bg-paper-dark rounded-full flex items-center justify-center border border-paper-border dark:border-paper-darkBorder animate-pet-idle">
-        <svg viewBox="0 0 100 100" class="w-16 h-16">
-          <circle cx="50" cy="56" r="34" fill="#C86D51"/>
-          <path d="M50 24 C42 14, 30 18, 34 26 C40 24, 46 25, 50 24 Z" fill="#7A8B74"/>
-          <path d="M50 24 C58 14, 70 18, 66 26 C60 24, 54 25, 50 24 Z" fill="#7A8B74"/>
-          <path d="M50 24 L50 13" stroke="#7A8B74" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="39" cy="54" r="3.5" fill="#3A3532"/>
-          <circle cx="61" cy="54" r="3.5" fill="#3A3532"/>
-          <circle cx="33" cy="60" r="4" fill="#E89982" opacity="0.7"/>
-          <circle cx="67" cy="60" r="4" fill="#E89982" opacity="0.7"/>
-          <path d="M44 62 Q50 68 56 62" stroke="#3A3532" stroke-width="3" fill="none" stroke-linecap="round"/>
-        </svg>
+        <div id="modal-starter-svg" class="w-16 h-16"></div>
       </div>
 
       <div>
         <span class="text-xs tracking-widest text-terracotta font-medium">NEW COMPANION</span>
         <h2 class="font-serif text-xl font-bold mt-1">一顆小番茄精靈誕生了！</h2>
         <p class="text-xs text-ink-muted dark:text-ink-darkMuted mt-2 leading-relaxed">
-          每完成一顆 25 分鐘番茄鐘，它就會吸收養分並開心地跳舞；<br>
+          每完成一顆番茄鐘就能提升 1 個等級，<strong>每 5 級就會進化成全新形態</strong>！<br>
           但若待辦事項超過期限未完成，它可是會枯萎凋謝的喔！
         </p>
       </div>
@@ -130,6 +119,49 @@
     </div>
   </div>
 
+  <!-- ==========================================
+       成長圖鑑與未來型態預覽彈窗
+       ========================================== -->
+  <div id="evolution-modal" onclick="closeEvolutionModal(event)" class="fixed inset-0 z-50 bg-ink-light/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div onclick="event.stopPropagation()" class="bg-paper-card dark:bg-paper-darkCard border border-paper-border dark:border-paper-darkBorder rounded-3xl p-6 sm:p-7 max-w-xl w-full paper-shadow space-y-5 max-h-[90vh] overflow-y-auto">
+      
+      <!-- 標題列 -->
+      <div class="flex items-center justify-between border-b border-paper-border dark:border-paper-darkBorder pb-4">
+        <div>
+          <span class="text-[11px] tracking-widest text-terracotta font-medium uppercase">Evolution Guide</span>
+          <h2 class="font-serif text-xl font-bold mt-0.5">📖 番茄精靈成長圖鑑</h2>
+        </div>
+        <button onclick="closeEvolutionModal()" class="w-8 h-8 rounded-full border border-paper-border dark:border-paper-darkBorder flex items-center justify-center text-ink-muted hover:text-terracotta transition-colors">
+          ✕
+        </button>
+      </div>
+
+      <!-- 預覽動作切換開關 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-paper-light dark:bg-paper-dark px-4 py-2.5 rounded-2xl border border-paper-border/70 dark:border-paper-darkBorder text-xs">
+        <span class="text-ink-muted dark:text-ink-darkMuted">每累積 <strong>5 級</strong> 解鎖新外觀型態：</span>
+        <div class="flex items-center gap-1.5">
+          <button id="preview-mood-normal" onclick="setPreviewMood('normal')" class="px-2.5 py-1 rounded-full bg-terracotta text-white font-medium transition-all">
+            日常呼吸
+          </button>
+          <button id="preview-mood-happy" onclick="setPreviewMood('happy')" class="px-2.5 py-1 rounded-full border border-paper-border dark:border-paper-darkBorder text-ink-muted dark:text-ink-darkMuted hover:border-terracotta transition-all">
+            開心跳躍 🎉
+          </button>
+        </div>
+      </div>
+
+      <!-- 四大成長型態預覽網格 -->
+      <div id="evolution-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- 由 JavaScript 動態渲染 4 個階段預覽卡片 -->
+      </div>
+
+      <div class="text-center pt-1">
+        <button onclick="closeEvolutionModal()" class="px-6 py-2 rounded-full bg-ink-light dark:bg-ink-dark text-paper-light dark:text-paper-dark text-xs font-medium hover:opacity-90 transition-all">
+          關閉圖鑑，繼續專注
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- 頂部導覽列：品牌標題 ＋ 白噪音開關 ＋ 深色模式切換 -->
   <header class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-4 mb-6">
     <div>
@@ -137,7 +169,7 @@
         <span>📖 慢時光手札</span>
       </h1>
       <p class="text-xs text-ink-muted dark:text-ink-darkMuted mt-1 tracking-wide">
-        用專注灌溉你的番茄小精靈，完成今日每一件小事
+        每五級見證一次蛻變，用專注灌溉你的番茄夥伴
       </p>
     </div>
 
@@ -189,27 +221,44 @@
         <!-- 左側：動態 SVG 番茄人物角色 -->
         <div class="relative flex-shrink-0">
           <div id="pet-stage" class="w-28 h-28 rounded-2xl bg-paper-light dark:bg-paper-dark border border-paper-border dark:border-paper-darkBorder flex items-center justify-center relative">
-            <!-- 開心愛心特效（完成任務或番茄鐘時顯示） -->
             <div id="pet-hearts" class="hidden absolute -top-2 right-1 text-sm animate-bounce">
               💕✨
             </div>
-            <!-- SVG 角色容器 -->
-            <div id="pet-avatar" class="w-20 h-20 animate-pet-idle">
-              <!-- 由 JS 動態渲染健康 / 開心 / 擔心 / 枯萎狀態 -->
+            <div id="pet-avatar" class="w-22 h-22 animate-pet-idle">
+              <!-- 由 JS 動態渲染對應等級與情緒的 SVG -->
             </div>
           </div>
         </div>
 
-        <!-- 右側：角色名字、成長階段、生命狀態與互動 -->
-        <div class="flex-1 text-center sm:text-left space-y-2 w-full">
+        <!-- 右側：角色名字、等級進化進度、生命狀態與預覽按鈕 -->
+        <div class="flex-1 text-center sm:text-left space-y-2.5 w-full">
           <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <h2 id="pet-name-display" class="font-serif text-lg font-bold tracking-wide">小番茄</h2>
             <button onclick="renamePet()" class="text-xs text-ink-muted dark:text-ink-darkMuted hover:text-terracotta transition-colors" title="修改夥伴名字">
               ✎ 改名
             </button>
-            <span id="pet-stage-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-sage/15 text-sage font-medium">
-              Lv.1 嫩芽番茄
+            <span id="pet-level-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-terracotta/15 text-terracotta font-bold">
+              Lv.1
             </span>
+            <span id="pet-stage-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-sage/15 text-sage font-medium">
+              嫩芽小番茄
+            </span>
+            <!-- 開啟成長圖鑑預覽按鈕 -->
+            <button onclick="openEvolutionModal()" class="ml-auto text-xs px-3 py-1 rounded-full border border-paper-border dark:border-paper-darkBorder bg-paper-light dark:bg-paper-dark hover:border-terracotta text-ink-light dark:text-ink-dark font-medium transition-all flex items-center gap-1">
+              <span>🔮</span>
+              <span>成長圖鑑</span>
+            </button>
+          </div>
+
+          <!-- 距離下一次 5 級進化的進度條 -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] text-ink-muted dark:text-ink-darkMuted">
+              <span id="evo-next-label">距離下次型態進化（Lv.5）還差 4 級</span>
+              <span id="evo-progress-text" class="font-mono">1 / 5</span>
+            </div>
+            <div class="w-full h-1.5 bg-paper-light dark:bg-paper-dark rounded-full overflow-hidden border border-paper-border/50 dark:border-paper-darkBorder">
+              <div id="evo-progress-bar" class="h-full bg-sage transition-all duration-500 rounded-full" style="width: 20%"></div>
+            </div>
           </div>
 
           <!-- 角色對話氣泡 -->
@@ -218,16 +267,19 @@
           </p>
 
           <!-- 底部數據與狀態列 -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
             <div class="flex items-center gap-3 text-ink-muted dark:text-ink-darkMuted">
-              <span>已吸收養分：<strong id="pet-total-pomodoros" class="text-terracotta font-bold">0</strong> 顆 🍅</span>
+              <span>累積養分：<strong id="pet-total-pomodoros" class="text-terracotta font-bold">1</strong> 顆 🍅</span>
               <span id="pet-health-status" class="text-sage font-medium">● 活力充沛</span>
             </div>
 
-            <!-- 測試/復活按鈕區（方便交作業展示或角色枯萎後重生） -->
-            <div id="pet-action-area">
+            <!-- 測試/復活按鈕區（方便交作業展示升級進化與逾期枯萎） -->
+            <div id="pet-action-area" class="flex items-center gap-3">
+              <button onclick="simulateLevelUp()" class="text-[11px] text-sage hover:underline decoration-dotted transition-colors" title="模擬完成 1 顆番茄鐘升級（作業展示用）">
+                ⚡ +1級測試
+              </button>
               <button onclick="simulateOverdueDeath()" class="text-[11px] text-ink-muted/70 hover:text-terracotta underline decoration-dotted transition-colors" title="模擬任務逾期未完成導致角色枯萎（作業展示用）">
-                模擬逾期測試
+                模擬逾期
               </button>
             </div>
           </div>
@@ -344,8 +396,8 @@
 
   <!-- 頁尾說明 -->
   <footer class="mt-10 text-center text-xs text-ink-muted dark:text-ink-darkMuted space-y-1">
-    <p>完成任務或 25 分鐘番茄鐘會讓你的番茄夥伴開心成長；記得在倒數結束前清空待辦事項喔！</p>
-    <p>所有任務、角色狀態與主題設定皆自動儲存於瀏覽器本機空間</p>
+    <p>每累積 1 顆番茄提升 1 級，每 5 級進化成不同型態！點擊「🔮 成長圖鑑」可提前預覽所有造型</p>
+    <p>所有任務、角色等級與主題設定皆自動儲存於瀏覽器本機空間</p>
   </footer>
 
   <script>
@@ -353,13 +405,49 @@
     // 1. 狀態管理與 localStorage 資料持久化
     // ==========================================
     const STORAGE_KEYS = {
-      TASKS: 'slowtime_pomodoro_tasks_v2',
-      ACTIVE_ID: 'slowtime_active_task_v2',
-      THEME: 'slowtime_theme_v2',
-      PET: 'slowtime_tomato_pet_v2'
+      TASKS: 'slowtime_pomodoro_tasks_v3',
+      ACTIVE_ID: 'slowtime_active_task_v3',
+      THEME: 'slowtime_theme_v3',
+      PET: 'slowtime_tomato_pet_v3'
     };
 
-    const DAY_MS = 24 * 60 * 60 * 1000; // 未完成任務的期限：24 小時
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    // 定義每 5 級進化的 4 大成長型態資料
+    const EVOLUTION_STAGES = [
+      {
+        stageId: 1,
+        minLevel: 1,
+        maxLevel: 4,
+        levelLabel: 'Lv.1 ～ Lv.4',
+        title: '嫩芽小番茄',
+        desc: '剛探出土壤的初生番茄寶寶，頭頂帶著兩片青翠嫩葉，對世界充滿好奇。'
+      },
+      {
+        stageId: 2,
+        minLevel: 5,
+        maxLevel: 9,
+        levelLabel: 'Lv.5 ～ Lv.9',
+        title: '陽光花冠番茄',
+        desc: '吸收了五顆番茄的專注陽光！頭頂綻放出純白小花與舒展葉冠，充滿朝氣。'
+      },
+      {
+        stageId: 3,
+        minLevel: 10,
+        maxLevel: 14,
+        levelLabel: 'Lv.10 ～ Lv.14',
+        title: '森林大賢者番茄',
+        desc: '歷經十次專注淬鍊的博學番茄，戴上文青圓框眼鏡與書卷領結，沉穩又可靠。'
+      },
+      {
+        stageId: 4,
+        minLevel: 15,
+        maxLevel: 999,
+        levelLabel: 'Lv.15 以上（最終型態）',
+        title: '黃金皇冠番茄王',
+        desc: '傳說中的專注大師！散發溫暖琥珀金光芒，頭戴純金皇冠守護你的每一份目標。'
+      }
+    ];
 
     let tasks = JSON.parse(localStorage.getItem(STORAGE_KEYS.TASKS)) || [
       { id: 'demo-1', title: '閱讀《原子習慣》第三章並整理筆記', completed: false, completedPomodoros: 1, estPomodoros: 2, createdAt: Date.now() },
@@ -367,17 +455,17 @@
     ];
     let activeTaskId = localStorage.getItem(STORAGE_KEYS.ACTIVE_ID) || 'demo-1';
 
-    // 番茄小精靈狀態資料
     let petData = JSON.parse(localStorage.getItem(STORAGE_KEYS.PET)) || {
       name: '',
       isNamed: false,
-      totalPomodoros: 1,
+      totalPomodoros: 1, // 1 顆番茄 = Lv.1，每 5 級進化一次
       isDead: false,
       deadlineTimestamp: Date.now() + DAY_MS
     };
 
     let isHappyCelebrating = false;
     let happyTimeout = null;
+    let previewMood = 'normal'; // 成長圖鑑預覽視窗的動作狀態：'normal' | 'happy'
 
     function saveToStorage() {
       localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(tasks));
@@ -389,17 +477,30 @@
       }
     }
 
+    // 根據累積番茄數計算目前等級（最低 Lv.1）與所屬進化型態（每 5 級一階段）
+    function getPetLevelInfo(totalPomodoros) {
+      const level = Math.max(1, totalPomodoros);
+      let stage = EVOLUTION_STAGES[0];
+      for (const s of EVOLUTION_STAGES) {
+        if (level >= s.minLevel) {
+          stage = s;
+        }
+      }
+      // 計算距離下一個 5 級門檻的進度
+      const nextEvoLevel = stage.stageId < 4 ? stage.stageId * 5 : null;
+      return { level, stage, nextEvoLevel };
+    }
+
     // ==========================================
-    // 2. 番茄人物養成系統（取名、情緒動畫、生死判定、提醒）
+    // 2. 番茄人物養成系統（取名、每 5 級進化、圖鑑預覽、生死判定）
     // ==========================================
     function initPetSystem() {
-      // 如果尚未取名，顯示迎新取名彈窗
+      document.getElementById('modal-starter-svg').innerHTML = getPetSVG('normal', 1);
       if (!petData.isNamed) {
         document.getElementById('naming-modal').classList.remove('hidden');
       }
       checkUnfinishedAndPetHealth();
       renderPet();
-      // 每秒更新一次倒數提醒與生命狀態
       setInterval(() => {
         checkUnfinishedAndPetHealth();
       }, 1000);
@@ -415,7 +516,7 @@
       saveToStorage();
 
       document.getElementById('naming-modal').classList.add('hidden');
-      triggerHappyEmotion(`你好呀！我是「${name}」，以後請多多指教！💕`);
+      triggerHappyEmotion(`你好呀！我是「${name}」，一起努力升到 5 級進化吧！💕`);
     }
 
     function renamePet() {
@@ -427,7 +528,30 @@
       }
     }
 
-    // 觸發開心動作（完成任務或完成番茄鐘時呼叫）
+    // 增加等級並檢查是否跨越「每 5 級進化門檻」
+    function gainPomodoroExp(customHappyMsg) {
+      if (petData.isDead) return;
+      const beforeInfo = getPetLevelInfo(petData.totalPomodoros);
+      petData.totalPomodoros += 1;
+      const afterInfo = getPetLevelInfo(petData.totalPomodoros);
+
+      saveToStorage();
+
+      if (afterInfo.stage.stageId > beforeInfo.stage.stageId) {
+        // 觸發 5 級進化驚喜！
+        playEvolutionFanfare();
+        triggerHappyEmotion(`✨ 恭喜進化！升上 Lv.${afterInfo.level}，蛻變成「${afterInfo.stage.title}」了！🎉`);
+      } else {
+        triggerHappyEmotion(customHappyMsg);
+      }
+    }
+
+    // 測試用按鈕：一鍵 +1 級方便展示每 5 級進化效果
+    function simulateLevelUp() {
+      if (petData.isDead) return;
+      gainPomodoroExp(`獲得實驗室養分，升上 Lv.${Math.max(1, petData.totalPomodoros + 1)} 囉！✨`);
+    }
+
     function triggerHappyEmotion(customMessage) {
       if (petData.isDead) return;
       isHappyCelebrating = true;
@@ -440,7 +564,6 @@
       }, 4500);
     }
 
-    // 模擬超時死亡（方便演示與測試）
     function simulateOverdueDeath() {
       if (tasks.filter(t => !t.completed).length === 0) {
         alert('目前沒有未完成的任務喔！請先新增一項待辦任務，再測試逾期狀態。');
@@ -453,37 +576,105 @@
       renderPet();
     }
 
-    // 角色枯萎後重新播種復活
     function revivePet() {
       const newName = prompt('播下新的番茄種子！請為新夥伴取名：', petData.name || '小番茄二世');
       if (newName === null) return;
       petData.name = newName.trim() || '小番茄';
       petData.isDead = false;
-      petData.totalPomodoros = 0;
+      petData.totalPomodoros = 1;
       petData.deadlineTimestamp = Date.now() + DAY_MS;
       saveToStorage();
       checkUnfinishedAndPetHealth();
       triggerHappyEmotion(`我重新發芽啦！這次一定會一起完成任務的 🌱`);
     }
 
-    // 檢查未完成任務與倒數提醒
+    // 打開/關閉 成長圖鑑預覽彈窗
+    function openEvolutionModal() {
+      renderEvolutionGrid();
+      document.getElementById('evolution-modal').classList.remove('hidden');
+    }
+
+    function closeEvolutionModal(event) {
+      if (!event || event.target.id === 'evolution-modal') {
+        document.getElementById('evolution-modal').classList.add('hidden');
+      }
+    }
+
+    function setPreviewMood(mood) {
+      previewMood = mood;
+      const btnNormal = document.getElementById('preview-mood-normal');
+      const btnHappy = document.getElementById('preview-mood-happy');
+
+      if (mood === 'normal') {
+        btnNormal.className = 'px-2.5 py-1 rounded-full bg-terracotta text-white font-medium transition-all';
+        btnHappy.className = 'px-2.5 py-1 rounded-full border border-paper-border dark:border-paper-darkBorder text-ink-muted dark:text-ink-darkMuted hover:border-terracotta transition-all';
+      } else {
+        btnHappy.className = 'px-2.5 py-1 rounded-full bg-terracotta text-white font-medium transition-all';
+        btnNormal.className = 'px-2.5 py-1 rounded-full border border-paper-border dark:border-paper-darkBorder text-ink-muted dark:text-ink-darkMuted hover:border-terracotta transition-all';
+      }
+      renderEvolutionGrid();
+    }
+
+    // 渲染成長圖鑑預覽卡片
+    function renderEvolutionGrid() {
+      const gridEl = document.getElementById('evolution-grid');
+      const { level, stage: currentStage } = getPetLevelInfo(petData.totalPomodoros);
+
+      gridEl.innerHTML = EVOLUTION_STAGES.map(s => {
+        const isUnlocked = level >= s.minLevel && !petData.isDead;
+        const isCurrent = currentStage.stageId === s.stageId && !petData.isDead;
+        const animClass = previewMood === 'happy' ? 'animate-pet-happy' : 'animate-pet-idle';
+
+        return `
+          <div class="rounded-2xl p-4 border transition-all flex flex-col items-center text-center space-y-2.5 relative ${
+            isCurrent
+              ? 'border-terracotta bg-terracotta/5 dark:bg-terracotta/10'
+              : 'border-paper-border dark:border-paper-darkBorder bg-paper-light/60 dark:bg-paper-dark/60'
+          }">
+            <!-- 狀態標籤 -->
+            <div class="w-full flex items-center justify-between text-[11px]">
+              <span class="font-mono font-bold text-terracotta">${s.levelLabel}</span>
+              ${
+                isCurrent
+                  ? '<span class="px-2 py-0.5 rounded-full bg-terracotta text-white font-medium">目前型態</span>'
+                  : isUnlocked
+                    ? '<span class="px-2 py-0.5 rounded-full bg-sage/20 text-sage font-medium">✓ 已解鎖</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-paper-card dark:bg-paper-darkCard text-ink-muted border border-paper-border dark:border-paper-darkBorder">🔮 未來預覽</span>'
+              }
+            </div>
+
+            <!-- 角色預覽舞台（完整顯示未來模樣，不遮黑，讓使用者清楚預覽） -->
+            <div class="w-24 h-24 rounded-2xl bg-paper-card dark:bg-paper-darkCard border border-paper-border/80 dark:border-paper-darkBorder flex items-center justify-center my-1">
+              <div class="w-20 h-20 ${animClass}">
+                ${getPetSVG(previewMood, s.stageId)}
+              </div>
+            </div>
+
+            <div>
+              <h3 class="font-serif text-base font-bold">${s.title}</h3>
+              <p class="text-xs text-ink-muted dark:text-ink-darkMuted mt-1 leading-relaxed">
+                ${s.desc}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function checkUnfinishedAndPetHealth() {
       const unfinishedTasks = tasks.filter(t => !t.completed);
       const bannerEl = document.getElementById('unfinished-reminder-banner');
       const reminderTextEl = document.getElementById('reminder-text');
       const countdownEl = document.getElementById('deadline-countdown');
 
-      // 若全部任務都已完成
       if (unfinishedTasks.length === 0) {
         bannerEl.classList.add('hidden');
-        // 重設安全期限
         if (!petData.isDead) {
           petData.deadlineTimestamp = Date.now() + DAY_MS;
         }
         return;
       }
 
-      // 還有未完成任務：顯示提醒橫幅
       bannerEl.classList.remove('hidden');
       const remainingPomos = unfinishedTasks.reduce((sum, t) => sum + Math.max(0, t.estPomodoros - t.completedPomodoros), 0);
       reminderTextEl.textContent = `提醒：你還有 ${unfinishedTasks.length} 項未完成任務（約需 ${remainingPomos} 顆 🍅），請在時限內完成以免「${petData.name || '小番茄'}」枯萎！`;
@@ -504,9 +695,9 @@
       }
     }
 
-    // 渲染番茄人物外觀、動作與對話
     function renderPet(overrideSpeech = null) {
       const nameEl = document.getElementById('pet-name-display');
+      const levelEl = document.getElementById('pet-level-badge');
       const badgeEl = document.getElementById('pet-stage-badge');
       const speechEl = document.getElementById('pet-speech');
       const totalEl = document.getElementById('pet-total-pomodoros');
@@ -514,17 +705,36 @@
       const avatarEl = document.getElementById('pet-avatar');
       const heartsEl = document.getElementById('pet-hearts');
       const actionAreaEl = document.getElementById('pet-action-area');
+      const nextLabelEl = document.getElementById('evo-next-label');
+      const progressTextEl = document.getElementById('evo-progress-text');
+      const progressBarEl = document.getElementById('evo-progress-bar');
 
       const petName = petData.name || '小番茄';
+      const { level, stage, nextEvoLevel } = getPetLevelInfo(petData.totalPomodoros);
+
       nameEl.textContent = petName;
       totalEl.textContent = petData.totalPomodoros;
+      levelEl.textContent = `Lv.${level}`;
+      badgeEl.textContent = petData.isDead ? '已枯萎' : stage.title;
 
-      // 計算成長等級
-      let stageText = 'Lv.1 嫩芽番茄';
-      if (petData.totalPomodoros >= 10) stageText = 'Lv.4 黃金番茄王';
-      else if (petData.totalPomodoros >= 5) stageText = 'Lv.3 元氣大番茄';
-      else if (petData.totalPomodoros >= 2) stageText = 'Lv.2 陽光小番茄';
-      badgeEl.textContent = petData.isDead ? '已枯萎' : stageText;
+      // 更新每 5 級進化的進度條
+      if (petData.isDead) {
+        nextLabelEl.textContent = '角色已枯萎，播下新種子即可重新成長';
+        progressTextEl.textContent = '0 / 5';
+        progressBarEl.style.width = '0%';
+      } else if (nextEvoLevel) {
+        const prevThreshold = (stage.stageId - 1) * 5;
+        const currentStep = level - prevThreshold;
+        const totalSteps = nextEvoLevel - prevThreshold;
+        const pct = Math.min(100, Math.round((currentStep / totalSteps) * 100));
+        nextLabelEl.textContent = `距離下次型態進化（Lv.${nextEvoLevel}）還差 ${nextEvoLevel - level} 級`;
+        progressTextEl.textContent = `Lv.${level} / Lv.${nextEvoLevel}`;
+        progressBarEl.style.width = `${pct}%`;
+      } else {
+        nextLabelEl.textContent = '✨ 已達成最高進化型態「黃金皇冠番茄王」！';
+        progressTextEl.textContent = 'MAX';
+        progressBarEl.style.width = '100%';
+      }
 
       const unfinishedCount = tasks.filter(t => !t.completed).length;
 
@@ -532,7 +742,7 @@
       if (petData.isDead) {
         heartsEl.classList.add('hidden');
         avatarEl.className = 'w-20 h-20 opacity-85';
-        avatarEl.innerHTML = getPetSVG('dead');
+        avatarEl.innerHTML = getPetSVG('dead', stage.stageId);
         healthEl.className = 'text-ink-muted font-medium';
         healthEl.textContent = '💀 任務未完成已枯萎';
         speechEl.textContent = overrideSpeech || `「嗚...因為任務太久沒完成，${petName} 失去養分枯萎了...」`;
@@ -544,18 +754,20 @@
         return;
       }
 
-      // 恢復正常的測試按鈕
       actionAreaEl.innerHTML = `
+        <button onclick="simulateLevelUp()" class="text-[11px] text-sage hover:underline decoration-dotted transition-colors" title="模擬完成 1 顆番茄鐘升級（作業展示用）">
+          ⚡ +1級測試
+        </button>
         <button onclick="simulateOverdueDeath()" class="text-[11px] text-ink-muted/70 hover:text-terracotta underline decoration-dotted transition-colors" title="模擬任務逾期未完成導致角色枯萎（作業展示用）">
-          模擬逾期測試
+          模擬逾期
         </button>
       `;
 
-      // 狀態 2：開心慶祝中（剛完成任務或剛完成一顆番茄鐘）
+      // 狀態 2：開心慶祝中
       if (isHappyCelebrating) {
         heartsEl.classList.remove('hidden');
         avatarEl.className = 'w-20 h-20 animate-pet-happy';
-        avatarEl.innerHTML = getPetSVG('happy');
+        avatarEl.innerHTML = getPetSVG('happy', stage.stageId);
         healthEl.className = 'text-terracotta font-bold';
         healthEl.textContent = '💖 超級開心！';
         speechEl.textContent = overrideSpeech || `「太棒了！又完成了一項目標，${petName} 覺得充滿力量！🎉」`;
@@ -564,100 +776,137 @@
 
       heartsEl.classList.add('hidden');
 
-      // 狀態 3：還有未完成事項（略顯緊張提醒）
+      // 狀態 3：還有未完成事項
       if (unfinishedCount > 0) {
         avatarEl.className = 'w-20 h-20 animate-pet-worry';
-        avatarEl.innerHTML = getPetSVG('worry');
+        avatarEl.innerHTML = getPetSVG('worry', stage.stageId);
         healthEl.className = 'text-terracotta font-medium';
         healthEl.textContent = `● 還有 ${unfinishedCount} 項待辦`;
-        speechEl.textContent = overrideSpeech || `「還有 ${unfinishedCount} 件事還沒完成喔！快點擊下方任務開始番茄鐘吧 💦」`;
+        speechEl.textContent = overrideSpeech || `「還有 ${unfinishedCount} 件事還沒完成喔！完成就能幫我升級進化 💦」`;
       } else {
-        // 狀態 4：全部完成，悠閒開心狀態
+        // 狀態 4：全部完成，悠閒狀態
         avatarEl.className = 'w-20 h-20 animate-pet-idle';
-        avatarEl.innerHTML = getPetSVG('normal');
+        avatarEl.innerHTML = getPetSVG('normal', stage.stageId);
         healthEl.className = 'text-sage font-medium';
         healthEl.textContent = '● 活力充沛';
         speechEl.textContent = overrideSpeech || `「今天的任務都清光光了！${petName} 感到非常幸福 ☀️」`;
       }
     }
 
-    // 不同情緒的 SVG 番茄人物插畫
-    function getPetSVG(mood) {
+    // 繪製 4 大成長型態 × 4 種情緒的精緻 SVG 角色
+    function getPetSVG(mood, stageId = 1) {
       if (mood === 'dead') {
         return `
           <svg viewBox="0 0 100 100" class="w-full h-full">
-            <!-- 枯萎灰褐色身體 -->
             <path d="M22 65 Q20 35 50 38 Q80 35 78 65 Q75 86 50 86 Q25 86 22 65 Z" fill="#8C837A"/>
-            <!-- 枯黃葉子 -->
             <path d="M50 38 C40 32, 32 38, 36 44" stroke="#6E655D" stroke-width="3" fill="none" stroke-linecap="round"/>
             <path d="M50 38 C60 32, 68 38, 64 44" stroke="#6E655D" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <!-- XX 眼睛 -->
             <path d="M35 54 L43 62 M43 54 L35 62" stroke="#3A3532" stroke-width="3" stroke-linecap="round"/>
             <path d="M57 54 L65 62 M65 54 L57 62" stroke="#3A3532" stroke-width="3" stroke-linecap="round"/>
-            <!-- 波浪難過嘴 -->
             <path d="M42 73 Q46 69 50 73 Q54 77 58 73" stroke="#3A3532" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-            <!-- 小靈魂光環 -->
             <ellipse cx="50" cy="20" rx="14" ry="4" stroke="#A39C93" stroke-width="2" fill="none"/>
           </svg>
         `;
       }
 
+      // 依成長型態決定身體顏色與頭飾/配件
+      const bodyColor = stageId === 4 ? '#E5A93C' : '#C86D51'; // 15級以上為黃金皇冠番茄王
+      const bodyStroke = stageId === 4 ? '<circle cx="50" cy="58" r="35" fill="none" stroke="#FFF3C4" stroke-width="2" opacity="0.8"/>' : '';
+
+      // 頭頂造型（隨每 5 級進化明顯改變）
+      let headGear = '';
+      if (stageId === 1) {
+        // Lv.1~4：兩片初生嫩芽
+        headGear = `
+          <path d="M50 26 C42 16, 30 20, 34 28 C40 26, 46 27, 50 26 Z" fill="#7A8B74"/>
+          <path d="M50 26 C58 16, 70 20, 66 28 C60 26, 54 27, 50 26 Z" fill="#7A8B74"/>
+          <path d="M50 26 L50 15" stroke="#7A8B74" stroke-width="4" stroke-linecap="round"/>
+        `;
+      } else if (stageId === 2) {
+        // Lv.5~9：陽光花冠番茄（五葉皇家葉冠 ＋ 綻放小白花）
+        headGear = `
+          <path d="M50 27 C36 14, 22 22, 28 31 C36 27, 44 28, 50 27 Z" fill="#6B8263"/>
+          <path d="M50 27 C64 14, 78 22, 72 31 C64 27, 56 28, 50 27 Z" fill="#6B8263"/>
+          <path d="M50 27 C44 12, 56 12, 50 27 Z" fill="#7A8B74"/>
+          <!-- 右側開花 -->
+          <circle cx="68" cy="23" r="4" fill="#FFFDF9"/>
+          <circle cx="74" cy="26" r="4" fill="#FFFDF9"/>
+          <circle cx="71" cy="31" r="4" fill="#FFFDF9"/>
+          <circle cx="65" cy="29" r="4" fill="#FFFDF9"/>
+          <circle cx="70" cy="27" r="3" fill="#F2B84B"/>
+        `;
+      } else if (stageId === 3) {
+        // Lv.10~14：森林大賢者番茄（博士葉帽 ＋ 圓框眼鏡 ＋ 書卷領結）
+        headGear = `
+          <path d="M50 26 C38 16, 26 22, 32 30 Z" fill="#5D7356"/>
+          <path d="M50 26 C62 16, 74 22, 68 30 Z" fill="#5D7356"/>
+          <!-- 文青學士帽 -->
+          <polygon points="50,8 28,17 50,24 72,17" fill="#3A3532"/>
+          <path d="M68 18 L72 28" stroke="#E5A93C" stroke-width="2" stroke-linecap="round"/>
+          <!-- 胸前書卷小領結 -->
+          <polygon points="50,86 41,81 41,91" fill="#7A8B74"/>
+          <polygon points="50,86 59,81 59,91" fill="#7A8B74"/>
+          <circle cx="50" cy="86" r="2.5" fill="#F9F6F0"/>
+        `;
+      } else {
+        // Lv.15+：黃金皇冠番茄王（純金王冠 ＋ 閃耀星芒）
+        headGear = `
+          <path d="M50 27 C36 16, 24 22, 30 30 Z" fill="#7A8B74"/>
+          <path d="M50 27 C64 16, 76 22, 70 30 Z" fill="#7A8B74"/>
+          <!-- 黃金皇冠 -->
+          <polygon points="34,25 36,11 44,19 50,8 56,19 64,11 66,25" fill="#FFD15C" stroke="#B87D1E" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="50" cy="18" r="2" fill="#C86D51"/>
+          <!-- 周圍閃亮星芒 -->
+          <path d="M16 32 L18 37 L23 39 L18 41 L16 46 L14 41 L9 39 L14 37 Z" fill="#FFD15C"/>
+          <path d="M84 28 L85.5 32 L89.5 33.5 L85.5 35 L84 39 L82.5 35 L78.5 33.5 L82.5 32 Z" fill="#FFD15C"/>
+        `;
+      }
+
+      // Lv.10 以上專屬圓框眼鏡配件
+      const glasses = stageId === 3 ? `
+        <circle cx="39" cy="56" r="8.5" stroke="#3A3532" stroke-width="2" fill="rgba(255,255,255,0.2)"/>
+        <circle cx="61" cy="56" r="8.5" stroke="#3A3532" stroke-width="2" fill="rgba(255,255,255,0.2)"/>
+        <line x1="47.5" y1="56" x2="52.5" y2="56" stroke="#3A3532" stroke-width="2"/>
+      ` : '';
+
+      // 表情層（開心 / 擔心 / 日常微笑）
+      let face = '';
       if (mood === 'happy') {
-        return `
-          <svg viewBox="0 0 100 100" class="w-full h-full">
-            <circle cx="50" cy="56" r="34" fill="#C86D51"/>
-            <!-- 舒展綠葉 -->
-            <path d="M50 24 C40 12, 26 16, 32 26 C39 24, 46 25, 50 24 Z" fill="#7A8B74"/>
-            <path d="M50 24 C60 12, 74 16, 68 26 C61 24, 54 25, 50 24 Z" fill="#7A8B74"/>
-            <path d="M50 24 L50 11" stroke="#7A8B74" stroke-width="4" stroke-linecap="round"/>
-            <!-- 彎彎笑眼 ^ ^ -->
-            <path d="M33 54 Q39 46 45 54" stroke="#3A3532" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-            <path d="M55 54 Q61 46 67 54" stroke="#3A3532" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-            <!-- 紅通通腮紅 -->
-            <circle cx="31" cy="60" r="5" fill="#F2A68D" opacity="0.85"/>
-            <circle cx="69" cy="60" r="5" fill="#F2A68D" opacity="0.85"/>
-            <!-- 開心大笑嘴巴 -->
-            <path d="M41 61 Q50 74 59 61 Z" fill="#3A3532"/>
-            <!-- 舉高歡呼小手 -->
-            <path d="M18 52 Q10 42 15 35" stroke="#C86D51" stroke-width="5" fill="none" stroke-linecap="round"/>
-            <path d="M82 52 Q90 42 85 35" stroke="#C86D51" stroke-width="5" fill="none" stroke-linecap="round"/>
-          </svg>
+        face = `
+          <path d="M33 56 Q39 48 45 56" stroke="#3A3532" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M55 56 Q61 48 67 56" stroke="#3A3532" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <circle cx="31" cy="62" r="5" fill="#F2A68D" opacity="0.85"/>
+          <circle cx="69" cy="62" r="5" fill="#F2A68D" opacity="0.85"/>
+          <path d="M41 63 Q50 76 59 63 Z" fill="#3A3532"/>
+          <path d="M18 54 Q10 44 15 37" stroke="${bodyColor}" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M82 54 Q90 44 85 37" stroke="${bodyColor}" stroke-width="5" fill="none" stroke-linecap="round"/>
+        `;
+      } else if (mood === 'worry') {
+        face = `
+          <circle cx="39" cy="56" r="3.5" fill="#3A3532"/>
+          <circle cx="61" cy="56" r="3.5" fill="#3A3532"/>
+          <path d="M33 49 L43 51" stroke="#3A3532" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M67 49 L57 51" stroke="#3A3532" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="50" cy="67" rx="4" ry="3" fill="#3A3532"/>
+          <path d="M76 42 Q80 48 76 51 Q72 48 76 42 Z" fill="#89C4E1"/>
+        `;
+      } else {
+        face = `
+          <circle cx="39" cy="56" r="3.5" fill="#3A3532"/>
+          <circle cx="61" cy="56" r="3.5" fill="#3A3532"/>
+          <circle cx="33" cy="62" r="4" fill="#E89982" opacity="0.7"/>
+          <circle cx="67" cy="62" r="4" fill="#E89982" opacity="0.7"/>
+          <path d="M44 64 Q50 70 56 64" stroke="#3A3532" stroke-width="3" fill="none" stroke-linecap="round"/>
         `;
       }
 
-      if (mood === 'worry') {
-        return `
-          <svg viewBox="0 0 100 100" class="w-full h-full">
-            <circle cx="50" cy="56" r="34" fill="#C86D51"/>
-            <path d="M50 24 C42 15, 30 19, 34 26 C40 24, 46 25, 50 24 Z" fill="#7A8B74"/>
-            <path d="M50 24 C58 15, 70 19, 66 26 C60 24, 54 25, 50 24 Z" fill="#7A8B74"/>
-            <path d="M50 24 L50 14" stroke="#7A8B74" stroke-width="4" stroke-linecap="round"/>
-            <!-- 緊張圓眼 -->
-            <circle cx="39" cy="54" r="3.5" fill="#3A3532"/>
-            <circle cx="61" cy="54" r="3.5" fill="#3A3532"/>
-            <!-- 八字擔憂眉 -->
-            <path d="M33 47 L43 49" stroke="#3A3532" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M67 47 L57 49" stroke="#3A3532" stroke-width="2.5" stroke-linecap="round"/>
-            <!-- 緊張小嘴 -->
-            <ellipse cx="50" cy="65" rx="4" ry="3" fill="#3A3532"/>
-            <!-- 額頭冷汗 -->
-            <path d="M74 38 Q78 44 74 47 Q70 44 74 38 Z" fill="#89C4E1"/>
-          </svg>
-        `;
-      }
-
-      // normal 預設健康微笑
       return `
         <svg viewBox="0 0 100 100" class="w-full h-full">
-          <circle cx="50" cy="56" r="34" fill="#C86D51"/>
-          <path d="M50 24 C42 14, 30 18, 34 26 C40 24, 46 25, 50 24 Z" fill="#7A8B74"/>
-          <path d="M50 24 C58 14, 70 18, 66 26 C60 24, 54 25, 50 24 Z" fill="#7A8B74"/>
-          <path d="M50 24 L50 13" stroke="#7A8B74" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="39" cy="54" r="3.5" fill="#3A3532"/>
-          <circle cx="61" cy="54" r="3.5" fill="#3A3532"/>
-          <circle cx="33" cy="60" r="4" fill="#E89982" opacity="0.7"/>
-          <circle cx="67" cy="60" r="4" fill="#E89982" opacity="0.7"/>
-          <path d="M44 62 Q50 68 56 62" stroke="#3A3532" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="58" r="33" fill="${bodyColor}"/>
+          ${bodyStroke}
+          ${headGear}
+          ${face}
+          ${glasses}
         </svg>
       `;
     }
@@ -711,7 +960,7 @@
     function updateTimerDisplay() {
       const formatted = formatTime(remainingSeconds);
       document.getElementById('timer-display').textContent = formatted;
-      document.title = isRunning ? `(${formatted}) ${MODES[currentMode].label} · 慢時光` : '慢時光 · 番茄養成與待辦看板';
+      document.title = isRunning ? `(${formatted}) ${MODES[currentMode].label} · 慢時光` : '慢時光 · 番茄進化養成與待辦看板';
     }
 
     function switchMode(mode) {
@@ -789,10 +1038,7 @@
       playGentleBell();
 
       if (currentMode === 'work') {
-        // 餵食番茄人物並累計養分
         if (!petData.isDead) {
-          petData.totalPomodoros += 1;
-          // 每完成一顆番茄鐘，延長任務生命期限 6 小時作為獎勵
           petData.deadlineTimestamp = Math.max(petData.deadlineTimestamp, Date.now()) + 6 * 60 * 60 * 1000;
         }
 
@@ -803,9 +1049,8 @@
           }
         }
 
-        saveToStorage();
+        gainPomodoroExp(`哇！獲得一顆新鮮番茄！「${petData.name || '小番茄'}」開心地跳了起來 🍅✨`);
         renderTasks();
-        triggerHappyEmotion(`哇！獲得一顆新鮮番茄！「${petData.name || '小番茄'}」開心地跳了起來 🍅✨`);
 
         setTimeout(() => {
           alert(`🎉 恭喜完成一顆番茄鐘！已餵食給「${petData.name || '小番茄'}」，休息 5 分鐘吧。`);
@@ -818,7 +1063,7 @@
     }
 
     // ==========================================
-    // 5. Web Audio API 內建白噪音與完成鈴聲
+    // 5. Web Audio API 內建白噪音與完成/進化鈴聲
     // ==========================================
     let audioCtx = null;
     let currentNoiseType = null;
@@ -859,6 +1104,28 @@
         gain.connect(ctx.destination);
         osc.start(now + idx * 0.15);
         osc.stop(now + idx * 0.15 + 1.6);
+      });
+    }
+
+    // 每 5 級進化時的華麗四連音和弦（C5 - E5 - G5 - C6）
+    async function playEvolutionFanfare() {
+      const ctx = await ensureAudioContext();
+      const now = ctx.currentTime;
+
+      [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+
+        gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.11 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 1.2);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.11);
+        osc.stop(now + idx * 0.11 + 1.3);
       });
     }
 
@@ -993,7 +1260,6 @@
         activeTaskId = newTask.id;
       }
 
-      // 若原本沒有未完成任務，新增任務時開始計算 24 小時完成期限
       if (hadNoUnfinished && !petData.isDead) {
         petData.deadlineTimestamp = Date.now() + DAY_MS;
       }
@@ -1012,14 +1278,11 @@
       if (task) {
         task.completed = !task.completed;
         
-        // 勾選「完成事項」時，讓番茄小精靈做出開心的動作並獎勵養分！
         if (task.completed && !petData.isDead) {
-          petData.totalPomodoros += 1;
-          petData.deadlineTimestamp = Date.now() + DAY_MS; // 完成一件事就重設健康倒數
-          saveToStorage();
+          petData.deadlineTimestamp = Date.now() + DAY_MS;
           renderTasks();
           checkUnfinishedAndPetHealth();
-          triggerHappyEmotion(`耶！你完成了「${task.title}」，${petData.name || '小番茄'} 開心地轉圈圈！🎉`);
+          gainPomodoroExp(`耶！你完成了「${task.title}」，${petData.name || '小番茄'} 獲得經驗值並開心地轉圈圈！🎉`);
           return;
         }
 
@@ -1106,7 +1369,6 @@
             class="group flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${borderClass} cursor-pointer transition-all">
             
             <div class="flex items-center gap-3 min-w-0 flex-1">
-              <!-- 完成勾選框 -->
               <button onclick="toggleTaskComplete('${task.id}', event)"
                 class="w-5 h-5 rounded-full border flex items-center justify-center flex-shrink-0 transition-colors ${
                   task.completed
@@ -1116,7 +1378,6 @@
                 ${task.completed ? '<span class="text-xs">✓</span>' : ''}
               </button>
 
-              <!-- 任務標題與專注標籤 -->
               <div class="min-w-0 flex-1">
                 <p class="text-sm truncate ${task.completed ? 'line-through text-ink-muted dark:text-ink-darkMuted' : 'font-medium'}">
                   ${escapeHTML(task.title)}
@@ -1126,7 +1387,6 @@
               </div>
             </div>
 
-            <!-- 右側番茄鐘累計進度與編輯/刪除按鈕 -->
             <div class="flex items-center gap-2.5 flex-shrink-0">
               <span class="text-xs px-2.5 py-1 rounded-full bg-paper-card dark:bg-paper-darkCard border border-paper-border dark:border-paper-darkBorder text-ink-muted dark:text-ink-darkMuted tabular-nums" title="已完成 / 預估番茄鐘數">
                 🍅 ${task.completedPomodoros} / ${task.estPomodoros}
